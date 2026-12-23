@@ -22,19 +22,20 @@ meters:
     name: Cold water meter
     room: Bathroom
     kind: cold
+    serial: 05-520564-MA
   - entity: sensor.bathroom_hot_water_total
     name: Hot water meter
     room: Bathroom
     kind: hot
 ```
 
-Replace the example entities with your cumulative volume sensors. The card reads the sensor’s unit automatically. Set `unit: L` or `unit: m3` if needed. Five black digits show whole cubic metres and three red digits show litres.
+Replace the example entities with your cumulative volume sensors. The card reads the sensor’s unit automatically. Set `unit: L` or `unit: m3` if needed. Five black digits show whole cubic metres and three red digits show litres. Set `serial` (for example `05-520564-MA`) to print the meter’s serial number on the dial face, as on the physical meter; it is repeated in the text under the reading. `serial` is optional.
 
 ## Установка и настройка
 
 Откройте репозиторий в Home Assistant кнопкой выше или добавьте его вручную через меню пользовательских репозиториев HACS или Marketplace, категория **Панель управления**. Скачайте карточку и обновите страницу.
 
-На панели добавьте **Счётчики воды**. Для каждого счётчика выберите сенсор, подпись, комнату и тип воды. Одинаковые названия комнат объединяют счётчики в одну группу. Для отдельного экрана комнаты добавьте туда экземпляр карточки с нужными сенсорами.
+На панели добавьте **Счётчики воды**. Для каждого счётчика выберите сенсор, подпись, комнату и тип воды. Необязательное поле **Серийный номер** печатает номер на циферблате, как на самом счётчике, и дублирует его в подписи под показанием. Одинаковые названия комнат объединяют счётчики в одну группу. Для отдельного экрана комнаты добавьте туда экземпляр карточки с нужными сенсорами.
 
 Для быстрого доступа с iPhone создайте панель «Вода», откройте её в Safari под своей учётной записью Home Assistant и добавьте страницу на экран «Домой».
 
