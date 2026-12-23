@@ -1,4 +1,4 @@
-// Water Meter Card 1.2.0 — no external dependencies.
+// Water Meter Card 1.2.1 — no external dependencies.
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function normalizeConfig(config) {
@@ -46,7 +46,7 @@ function dialSvg(data, kind, id, serial) {
     <circle cx="180" cy="166" r="143" fill="#353e37"/>
     <circle cx="180" cy="166" r="139" fill="url(#face${id})" stroke="#b2b5a8" stroke-width="3"/>
     <path d="M160 161h41v139h-41z" fill="${color}" opacity=".93"/>
-    ${serial ? `<text x="180" y="69" text-anchor="middle" font-family="'Courier New',monospace" font-size="15" fill="#8a8f83" letter-spacing=".5">${escapeHtml(serial)}</text>` : ''}<text x="180" y="${serial ? 79 : 71}" text-anchor="middle" font-size="${serial ? 9 : 12}" fill="#7c8275" letter-spacing="3">${kind === 'hot' ? 'ГОРЯЧАЯ' : 'ХОЛОДНАЯ'}</text>
+    ${serial ? (() => { const size = Math.max(11, Math.min(23, Math.floor(172 / (serial.length * 0.6)))); const width = Math.min(172, Math.ceil(serial.length * size * 0.6)); return `<text x="180" y="69" text-anchor="middle" font-family="'Courier New',monospace" font-weight="700" font-size="${size}" fill="#2d352e" textLength="${width}" lengthAdjust="spacingAndGlyphs">${escapeHtml(serial)}</text>`; })() : ''}<text x="180" y="${serial ? 81 : 71}" text-anchor="middle" font-size="${serial ? 8.5 : 12}" fill="#7c8275" letter-spacing="${serial ? 2 : 3}">${kind === 'hot' ? 'ГОРЯЧАЯ' : 'ХОЛОДНАЯ'}</text>
     <rect x="65" y="86" width="233" height="49" rx="2" fill="#b8bbab" stroke="#909783"/>
     ${[...digits].map((digit,i)=>`<rect x="${71+i*27}" y="91" width="23" height="38" rx="1" fill="${i < 5 ? `url(#roll${id})` : '#d88d80'}" stroke="#9d9e90"/><text x="${82.5+i*27}" y="120" text-anchor="middle" font-family="'Courier New',monospace" font-weight="700" font-size="31" fill="${i<5?'#252d27':'#651e17'}">${digit}</text>`).join('')}
     <text x="302" y="119" font-size="15" fill="#3d453c">м³</text>
@@ -72,6 +72,7 @@ const styles = `
   .name{font-size:19px;font-weight:650;margin:0 0 8px}.kind{display:inline-block;color:var(--water-color);background:var(--water-bg);border-radius:20px;padding:5px 11px;font-size:12px;font-weight:650}
   svg{display:block;width:100%;max-width:340px;margin:4px auto 0;filter:drop-shadow(0 7px 5px #00000012)}
   .number{font-size:clamp(30px,6vw,40px);font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:-1px;line-height:1.2}.unit{font-size:19px;font-weight:500;letter-spacing:0;color:var(--secondary-text-color,#68796d)}
+  .serial{margin-top:11px;display:flex;flex-direction:column;gap:1px;line-height:1.25}.serial span{font-size:12px;color:var(--secondary-text-color,#68796d)}.serial b{font-family:'Courier New',monospace;font-size:21px;font-weight:700;letter-spacing:.5px;color:var(--primary-text-color,#22352f);overflow-wrap:anywhere}
   .hint{font-size:12px;color:var(--secondary-text-color,#68796d);margin-top:7px;line-height:1.5}.error{font-size:14px;color:var(--error-color,#b44735);min-height:21px}.footer{font-size:12px;color:var(--secondary-text-color,#68796d);margin-top:18px;line-height:1.5}
   @media(max-width:400px){ha-card{padding:16px}.meters{gap:14px}.meter{padding:17px 10px}.intro{margin-bottom:16px}}
 `;
@@ -104,7 +105,7 @@ class WaterMeterCard extends HTMLElement {
         const state=this._hass.states[m.entity];const data=reading(state,m.unit,this._hass.connected);
         const date=state?.last_updated ? new Date(state.last_updated) : null;
         const updated=date && Number.isFinite(date.getTime()) ? date.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) : '—';
-        return `<article class="meter" style="--water-color:${m.kind==='hot'?'#b74136':'#147bac'};--water-bg:${m.kind==='hot'?'#fce9e4':'#e1f1fa'}" aria-label="${escapeHtml(m.name)}: ${escapeHtml(data.error??data.text+' м³')}"><div class="name">${escapeHtml(m.name)}</div><span class="kind">${m.kind==='hot'?'Горячая вода':'Холодная вода'}</span>${dialSvg(data,m.kind,`${this._id}-${i}`,m.serial)}<div class="number">${data.text??'—'} <span class="unit">м³</span></div>${data.error?`<div class="error" role="status">${data.error}</div>`:`<div class="hint">${m.serial?`Серийный номер: <b>${escapeHtml(m.serial)}</b><br>`:''}Целые м³: <b>${Number(data.digits.slice(0,5))}</b><br>Обновление в HA: ${updated}</div>`}</article>`;
+        return `<article class="meter" style="--water-color:${m.kind==='hot'?'#b74136':'#147bac'};--water-bg:${m.kind==='hot'?'#fce9e4':'#e1f1fa'}" aria-label="${escapeHtml(m.name)}: ${escapeHtml(data.error??data.text+' м³')}"><div class="name">${escapeHtml(m.name)}</div><span class="kind">${m.kind==='hot'?'Горячая вода':'Холодная вода'}</span>${dialSvg(data,m.kind,`${this._id}-${i}`,m.serial)}<div class="number">${data.text??'—'} <span class="unit">м³</span></div>${data.error?`<div class="error" role="status">${data.error}</div>`:`${m.serial?`<div class="serial"><span>Серийный номер</span><b>${escapeHtml(m.serial)}</b></div>`:''}<div class="hint">Целые м³: <b>${Number(data.digits.slice(0,5))}</b><br>Обновление в HA: ${updated}</div>`}</article>`;
       }).join('');
       return `<div class="room">${heading?`<h3 class="room-name">${escapeHtml(heading)}</h3>`:''}<div class="meters">${content}</div></div>`;
     }).join('');
